@@ -4,6 +4,7 @@ from bottle import Bottle, route, response, run
 import serial
 import time
 import json
+import os
 import logging
 import threading
 
@@ -13,6 +14,7 @@ CACHE_SIZE = 150 # 150 samples at the rate of one sample every two seconds is th
 # Function to continuously read data from Arduino
 def read_serial_data(port="/dev/ttyUSB0", baudrate=9600, timeout=2):
     global latest_temperatures
+    serial_error_ts = []
     while True:
         try:
             ser = serial.Serial(port, baudrate, timeout=timeout)
@@ -38,7 +40,13 @@ def read_serial_data(port="/dev/ttyUSB0", baudrate=9600, timeout=2):
                 logging.warning("Warning: Received malformed JSON from Arduino.")
             except serial.SerialException as e:
                 logging.warning(f"Serial Error: {e}")
-                break  # Stop reading if there's a serial error
+                serial_errors_ts.append(time.time())
+                one_hour_ago = time.time() - 3600
+                serial_errors_ts = [ts for ts in serial_errors_ts if ts >= one_hour_ago]
+                if len(serial_errors_ts) > 10:
+                    os.system("reboot")
+                else:
+                    time.sleep(8)
             time.sleep(2)
         except serial.SerialException as e:
             logging.warning(f"Error: Could not open serial port {port} - {e}")
