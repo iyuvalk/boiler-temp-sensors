@@ -14,7 +14,7 @@ CACHE_SIZE = 150 # 150 samples at the rate of one sample every two seconds is th
 # Function to continuously read data from Arduino
 def read_serial_data(port="/dev/ttyUSB0", baudrate=9600, timeout=2):
     global latest_temperatures
-    serial_error_ts = []
+    serial_errors_ts = []
     while True:
         try:
             ser = serial.Serial(port, baudrate, timeout=timeout)
