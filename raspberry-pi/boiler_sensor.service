@@ -3,8 +3,10 @@ Description=Boiler Temperature REST API Service
 After=network.target
 
 [Service]
-ExecStart=/opt/boiler_sensor/boiler_sensor.py
-WorkingDirectory=/opt/boiler_sensor
+# Optional file with TOP_SENSOR_ID=28-xxxxxxxxxxxx and BOTTOM_SENSOR_ID=28-xxxxxxxxxxxx
+EnvironmentFile=-/etc/default/boiler_sensor
+ExecStart=/usr/bin/python3 /opt/boiler-temp-sensors/raspberry-pi/boiler_temp_server.py
+WorkingDirectory=/opt/boiler-temp-sensors/raspberry-pi
 Restart=always
 StandardOutput=journal
 StandardError=journal
